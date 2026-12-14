@@ -10,6 +10,8 @@ PR 번호: $ARGUMENTS
 
 시작하기 전에 `gh pr view <번호> --json headRefName,headRefOid`로 PR의 브랜치와 최신 커밋을 구하고, 현재 브랜치 이름과 `git rev-parse HEAD`가 모두 일치하는지 확인합니다. 다르면 알리고 멈춥니다(로컬이 뒤처졌으면 pull, 앞서 있으면 push가 먼저 필요하다고 안내합니다).
 
+`git status --porcelain`이 비어 있지 않으면(미커밋 변경이 있으면) 판단이 PR 커밋과 달라질 수 있으므로, 커밋하거나 치운 뒤 다시 실행하라고 안내하고 멈춥니다. 확인을 통과하면 이 시점의 PR 커밋 SHA를 **검토 기준 SHA**로 기록합니다.
+
 ## 1. CodeRabbit 리뷰 완료 확인
 
 1. `gh pr view <번호> --json headRefOid -q .headRefOid`로 최신 커밋 SHA를 구합니다.
@@ -64,11 +66,12 @@ CodeRabbit 리뷰: 인라인 n개 / 본문 항목 n개 (outdated n개)
 1. **코드 수정**: 적용 항목만 수정합니다. 수정하면서 새로운 판단이 필요해지면 멈추고 묻습니다.
 2. **검증**: `./gradlew compileKotlin compileTestKotlin ktlintCheck detekt`를 실행하고, 수정한 클래스와 관련된 테스트를 `./gradlew test --tests '<관련 테스트>'`로 돌립니다. 실패하면 결과를 보여주고 멈춥니다.
 3. **커밋·push**: `fix: CodeRabbit 리뷰 반영` 형식으로 커밋하고(적용 항목이 여러 성격이면 본문에 항목별로 나열) 현재 브랜치에 push합니다. push가 실패하거나 PR의 `headRefOid`가 push한 커밋과 다르면, 답글과 resolve를 하지 않고 멈춥니다.
-4. **답글**:
+4. **답글 전 재확인**: `headRefOid`를 다시 구해서, 검토 기준 SHA(적용 항목이 있었다면 방금 push한 커밋)와 로컬 HEAD와 모두 같은지 확인합니다. 다르면 그사이 PR이 바뀐 것이므로 답글과 resolve 없이 멈추고 다시 실행하라고 안내합니다.
+5. **답글**:
    - 인라인 적용 항목: `gh api -X POST repos/{owner}/{repo}/pulls/<번호>/comments/<databaseId>/replies -f body="<커밋 SHA>에서 반영했습니다. (한 줄 요약)"`
    - 인라인 반려 항목: 같은 API로 승인받은 반려 답글을 답니다.
    - 본문 항목: 적용/반려 결과를 모아 `gh pr comment <번호>`로 댓글 하나를 답니다.
-5. **resolve**: 적용·반려한 인라인 스레드는 `gh api graphql`의 `resolveReviewThread` mutation으로 resolve합니다. 보류 항목은 열어 둡니다.
+6. **resolve**: 적용·반려한 인라인 스레드는 `gh api graphql`의 `resolveReviewThread` mutation으로 resolve합니다. 보류 항목은 열어 둡니다.
 
 ## 6. 결과 보고
 
