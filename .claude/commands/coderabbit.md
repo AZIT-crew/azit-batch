@@ -8,7 +8,7 @@ CodeRabbit 리뷰를 처리합니다. **사용자 승인 없이 코드를 수정
 PR 번호: $ARGUMENTS
 (비어 있으면 `gh pr view --json number -q .number`로 현재 브랜치의 PR을 찾습니다.)
 
-시작하기 전에 `gh pr view <번호> --json headRefName -q .headRefName`이 현재 브랜치와 같은지 확인합니다. 다르면 알리고 멈춥니다.
+시작하기 전에 `gh pr view <번호> --json headRefName,headRefOid`로 PR의 브랜치와 최신 커밋을 구하고, 현재 브랜치 이름과 `git rev-parse HEAD`가 모두 일치하는지 확인합니다. 다르면 알리고 멈춥니다(로컬이 뒤처졌으면 pull, 앞서 있으면 push가 먼저 필요하다고 안내합니다).
 
 ## 1. CodeRabbit 리뷰 완료 확인
 

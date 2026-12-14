@@ -27,6 +27,8 @@ model: opus
    - `domain/`의 엔티티와 `domain/enums/`
    - `repository/`, Reader의 쿼리
    - `*JobConfig.kt`(Job·Step 이름, JobParameter, skip·재시도 설정)
+   - `writer/`(서버와 공유하는 테이블의 쓰기·삭제 순서)
+   - `build.gradle.kts`(Spring Boot·Spring Batch 버전)
    - `application*.yml`, `Dockerfile`, `deploy/`, `.github/workflows/`
 3. 해당 변경이 하나도 없으면 "배포 안전성 관련 변경 없음"만 반환합니다.
 
