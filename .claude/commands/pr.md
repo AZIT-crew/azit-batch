@@ -24,7 +24,25 @@ argument-hint: "[--draft] [PR에 꼭 넣을 내용이나 관련 이슈 번호]"
 
 ## 3. PR 초안 작성
 
-**제목**: `[TYPE] 한국어 요약` 형식으로 씁니다. TYPE은 `FEAT`, `FIX`, `REFACTOR`, `CHORE`, `DOCS`, `TEST` 중 커밋 내용에 맞는 것을 고릅니다.
+**제목**: `[TYPE] 한국어 요약` 형식으로 씁니다. TYPE은 `FEAT`, `FIX`, `REFACTOR`, `PERF`, `TEST`, `DOCS`, `STYLE`, `CHORE` 중 커밋 내용에 맞는 것을 고릅니다.
+
+**라벨**: 레포에 있는 라벨 중에서 TYPE에 맞는 것을 붙입니다.
+
+| TYPE | 라벨 |
+|------|------|
+| `FEAT` | `✨ feat` |
+| `FIX` | `🐛 fix` |
+| `REFACTOR` | `♻️ refactor` |
+| `PERF` | `⚡️ perf` |
+| `TEST` | `✅ test` |
+| `DOCS` | `📝 docs` |
+| `STYLE` | `🎨 style` |
+| `CHORE` | `🔧 chore` |
+
+- 변경 성격이 둘 이상이면 라벨을 함께 붙입니다(예: 기능 추가와 문서 작성이 같은 비중이면 `✨ feat`, `📝 docs`). 주된 성격은 제목의 TYPE과 맞춥니다.
+- 붙이기 전에 `gh label list`로 라벨이 실제로 있는지 확인합니다. 없으면 만들지 말고 초안에 표시해 사용자에게 묻습니다.
+
+**담당자**: PR을 올리는 본인(`@me`)으로 지정합니다.
 
 **본문**: `.github/pull_request_template.md`의 구조를 그대로 채웁니다.
 - 실제로 확인하지 않은 체크리스트 항목은 체크하지 않습니다(예: 로컬에서 잡을 실행하지 않았으면 "수동 테스트(잡 실행)" 항목은 비워 둠).
@@ -51,6 +69,8 @@ argument-hint: "[--draft] [PR에 꼭 넣을 내용이나 관련 이슈 번호]"
 사전 리뷰: Critical n · Major n · Minor n (요약)
 
 제목: [TYPE] ...
+라벨: ✨ feat, ...
+담당자: @me (<gh api user --jq .login 결과>)
 
 본문:
 <완성된 본문>
@@ -64,5 +84,6 @@ argument-hint: "[--draft] [PR에 꼭 넣을 내용이나 관련 이슈 번호]"
 
 1. 본문을 임시 파일에 저장합니다.
 2. `git push -u origin <현재 브랜치>`
-3. `gh pr create --base develop --title "<제목>" --body-file <임시 파일>` (인자에 `--draft`가 있으면 `--draft` 추가)
+3. `gh pr create --base develop --title "<제목>" --body-file <임시 파일> --assignee @me --label "<라벨1>" --label "<라벨2>"` (인자에 `--draft`가 있으면 `--draft` 추가)
+   - 라벨이나 담당자 지정만 실패하고 PR은 만들어졌으면, 다시 만들지 말고 `gh pr edit <번호> --add-label ... --add-assignee @me`로 한 번 더 시도한 뒤 결과를 알립니다.
 4. 생성된 PR 링크를 알려주고, CodeRabbit 리뷰가 끝나면 `/coderabbit`로 이어서 처리할 수 있다고 안내합니다.
