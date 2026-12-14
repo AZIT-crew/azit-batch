@@ -3,7 +3,7 @@ run-name: run ${{ github.event.inputs.jobName }} on (${{ github.event.inputs.pro
 
 # 임의의 배치 잡을 수동 실행한다. profile과 같은 라벨의 self-hosted runner(=해당 환경 서버) 위에서 run-job.sh를 직접 실행한다.
 # 새 잡이 추가돼도 jobName / parameters 만 바꿔 그대로 재사용한다.
-# 주의: parameters는 서버 셸에 그대로 전달되므로, 저장소 write 권한자(메인테이너)만 실행하도록 관리한다.
+# parameters는 공백으로 구분한 key=value 목록이며, 허용된 형식만 run-job.sh에 인자로 전달한다. 실행은 저장소 write 권한자(메인테이너)만 한다.
 on:
   workflow_dispatch:
     inputs:
@@ -32,4 +32,23 @@ jobs:
     environment: ${{ github.event.inputs.profile }}
     steps:
       - name: Run job
-        run: /opt/azit-batch/run-job.sh "${{ github.event.inputs.jobName }}" ${{ github.event.inputs.parameters }}
+        shell: bash
+        # 입력을 스크립트에 직접 끼워 넣지 않고 환경 변수로 넘겨, 입력값이 셸 명령으로 실행되지 않게 한다.
+        env:
+          JOB_NAME: ${{ github.event.inputs.jobName }}
+          JOB_PARAMS: ${{ github.event.inputs.parameters }}
+        run: |
+          if [[ ! "$JOB_NAME" =~ ^[A-Za-z0-9]+$ ]]; then
+            echo "::error::잘못된 jobName: $JOB_NAME (영문과 숫자만 허용)"
+            exit 1
+          fi
+
+          read -ra PARAMS <<< "$JOB_PARAMS"
+          for param in "${PARAMS[@]}"; do
+            if [[ ! "$param" =~ ^[A-Za-z0-9_]+=[A-Za-z0-9_:.-]+$ ]]; then
+              echo "::error::잘못된 파라미터: $param (key=value 형식, 값은 영문·숫자·_:.- 만 허용)"
+              exit 1
+            fi
+          done
+
+          /opt/azit-batch/run-job.sh "$JOB_NAME" "${PARAMS[@]}"
