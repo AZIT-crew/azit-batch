@@ -11,8 +11,12 @@ argument-hint: "[--draft] [PR에 꼭 넣을 내용이나 관련 이슈 번호]"
 
 - 현재 브랜치가 `develop`이나 `main`이면 멈추고, 작업 브랜치를 만들지 사용자에게 묻습니다. 브랜치 이름은 기존 규칙대로 `{type}/{kebab-case}` 형식입니다(예: `feature/social-account-#9`, `chore/gabia-db-secrets-develop`).
 - 커밋하지 않은 변경이 있으면 목록을 보여주고, 커밋할지 제외할지 묻습니다. 커밋 메시지는 기존 규칙대로 `type: 한국어 요약` 형식입니다(예: `fix: 주문 만료 잡 코드 리뷰 반영`).
-  - 제외하기로 하면, 사전 리뷰가 작업 트리의 파일을 읽기 때문에 그대로 두면 제외한 변경까지 검토됩니다. `git stash push --include-untracked -m "pr-excluded"`로 잠시 치워 둘지 묻고, 승인하면 치운 뒤 리뷰를 진행합니다.
-  - PR 생성까지 끝나거나 중간에 멈추면 `git stash pop`으로 되돌립니다. 충돌이 나면 직접 해결하도록 안내하고, stash는 지우지 않습니다.
+  - 제외하기로 하면, 사전 리뷰가 작업 트리의 파일을 읽기 때문에 그대로 두면 제외한 변경까지 검토됩니다. 잠시 stash로 치워 둘지 묻고, 승인하면 `git stash push --include-untracked -m "pr-excluded-<타임스탬프>"`를 실행합니다.
+    - 명령이 실패하거나 실행 뒤에도 `git status --porcelain`이 비어 있지 않으면, 리뷰를 진행하지 말고 남은 변경 목록과 함께 직접 정리하도록 안내한 뒤 멈춥니다.
+    - 성공하면 `git stash list`에서 방금 만든 메시지의 항목을 찾아 그 커밋 SHA를 기록합니다.
+  - 복원은 PR 생성까지 끝나거나 중간에 멈출 때, **이번에 기록한 항목이 있을 때만** 합니다. 기록이 없으면 stash를 건드리지 않습니다.
+    - 기록한 SHA에 해당하는 `stash@{n}`을 다시 찾아 `git stash pop --index stash@{n}`으로 staged 상태까지 복원합니다.
+    - 충돌하면 stash는 그대로 남으므로, 해당 항목 이름을 알려주고 직접 해결하도록 안내합니다.
 - `git fetch origin develop` 후 `git log --oneline origin/develop..HEAD`로 이 PR에 들어갈 커밋을 확인합니다. 커밋이 없으면 멈춥니다.
 
 ## 2. 사전 리뷰
